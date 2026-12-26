@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Обучение</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../shared/logic.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="titlebar">
+    <span class="pearl"></span>Обучение
+    <div class="window-controls">
+      <button class="round" id="pin" data-icon="pin" title="Поверх всех окон" aria-pressed="true"></button>
+      <button class="round" id="minimize" data-icon="minus" title="Свернуть"></button>
+      <button class="round" id="close" data-icon="x" title="Закрыть"></button>
+    </div>
+  </header>
+  <div class="panel">
+    <div class="background" aria-hidden="true"></div>
+    <main>
+      <aside>
+        <section class="hero glass">
+          <div class="hero-top">
+            <div class="kicker">Личная база знаний</div>
+            <span class="streak-badge" id="streak"></span>
+          </div>
+          <h1>Обучение</h1>
+          <div class="subtitle">Курсы и задачки</div>
+          <div class="stats">
+            <span><strong id="total">—</strong> <span id="courses-unit">курсов</span></span>
+            <span><strong id="sections">—</strong> <span id="sections-unit">разделов</span></span>
+          </div>
+          <div id="prices">— бесплатно · — платно</div>
+          <div id="achievements" class="achievements" aria-label="Достижения"></div>
+        </section>
+        <nav class="actions" aria-label="Быстрые действия">
+          <button class="round" id="random" title="Случайный курс (R)" data-icon="shuffle" disabled></button>
+          <button class="round" id="refresh" title="Обновить (Ctrl+R)" data-icon="refresh"></button>
+          <button class="round" id="favorites" title="Избранное (F)" data-icon="star" aria-pressed="false"></button>
+          <button class="round" id="settings" title="Настройки" data-icon="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-panel"></button>
+        </nav>
+        <button class="resume glass" id="continue" disabled>
+          <span class="kicker" id="resume-kicker">Продолжить</span>
+          <span id="resume-title"></span>
+          <span id="resume-info"></span>
+          <span id="resume-icon"></span>
+        </button>
+        <section class="progress glass">
+          <h2 class="kicker">Прогресс обучения</h2>
+          <div class="completion"><strong id="completed">— / —</strong><span id="percent">—</span></div>
+          <div id="breakdown"></div>
+          <div id="progress-bar" role="progressbar" aria-label="Завершено курсов" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+            <div class="track"></div><div class="thumb"></div>
+          </div>
+          <button id="goal-summary" class="goal-summary" title="Изменить цель недели">
+            <span class="goal-head"><span>Цель недели</span><span id="goal-value">—</span></span>
+            <span class="goal-track"><span id="goal-fill"></span></span>
+          </button>
+          <div id="week-minutes" class="week-minutes"></div>
+        </section>
+      </aside>
+
+      <section class="catalog" aria-label="Каталог курсов">
+        <div id="tabs" class="ribbon" role="tablist" aria-label="Статус обучения"></div>
+        <div class="search-wrap">
+          <div class="search glass" role="search">
+            <span data-icon="search"></span>
+            <input id="search" type="text" placeholder="Поиск курса, автора, темы…" aria-label="Поиск курса, автора, темы" aria-keyshortcuts="Control+K" autocomplete="off" spellcheck="false">
+            <button id="voice" class="round" title="Голосовой поиск" data-icon="mic" aria-pressed="false" hidden></button>
+            <button id="clear" class="round" title="Очистить поиск" data-icon="x" hidden></button>
+          </div>
+          <div id="search-history" class="popover history-popover" role="listbox" aria-label="Последние запросы" hidden></div>
+        </div>
+        <div id="categories" class="ribbon" role="group" aria-label="Категория"></div>
+        <div class="tag-row">
+          <div id="tag-filters" class="ribbon tag-filters" role="group" aria-label="Личные теги"></div>
+          <button id="sort" class="sort-button" aria-haspopup="menu" aria-expanded="false"><span data-icon="sort"></span><span id="sort-label">Источник</span></button>
+        </div>
+        <div class="level-row">
+          <div id="levels" role="group" aria-label="Уровень"></div>
+          <span id="found" role="status"></span>
+          <button id="reset-filters" class="link" hidden>Сбросить</button>
+        </div>
+        <details id="warnings" hidden>
+          <summary></summary>
+          <ul></ul>
+        </details>
+        <div id="list" role="tabpanel" aria-busy="true">
+          <div class="skeleton glass"></div><div class="skeleton glass"></div>
+          <div class="skeleton glass"></div><div class="skeleton glass"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="popover" id="menu" role="menu" hidden></div>
+    <section class="popover dialog-panel" id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="settings-header">
+        <h2 id="settings-title">Настройки</h2>
+        <button class="round" id="dismiss" title="Закрыть настройки" data-icon="x"></button>
+      </div>
+      <div class="settings-scroll">
+        <div class="setting">
+          <div class="folder"><span class="kicker">Папка с курсами</span><div id="folder-path"></div></div>
+          <button class="small" id="choose-folder">Выбрать…</button>
+        </div>
+        <button class="setting" id="toggle-pin" role="switch" aria-checked="true">Поверх всех окон<span class="switch"></span></button>
+        <div class="opacity-setting">
+          <label for="opacity">Прозрачность фона</label>
+          <output for="opacity" id="opacity-value"></output>
+          <input type="range" id="opacity" min="60" max="100" step="5">
+        </div>
+
+        <div class="settings-section">
+          <h3>Оформление</h3>
+          <div class="setting-line"><span>Тема</span><div class="segmented" id="theme-options" role="group" aria-label="Тема">
+            <button data-value="auto">Авто</button><button data-value="light">Светлая</button><button data-value="dark">Чёрная</button>
+          </div></div>
+          <div class="setting-line"><span>Плотность</span><div class="segmented" id="density-options" role="group" aria-label="Плотность">
+            <button data-value="normal">Обычная</button><button data-value="compact">Компактная</button>
+          </div></div>
+          <div class="setting-line"><span>Размер текста</span><div class="segmented" id="fontsize-options" role="group" aria-label="Размер текста">
+            <button data-value="S">S</button><button data-value="M">M</button><button data-value="L">L</button>
+          </div></div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Цель на неделю</h3>
+          <div class="setting-line goal-setting">
+            <select id="goal-type" aria-label="Тип цели">
+              <option value="courses">Завершить курсов</option><option value="days">Учиться дней подряд</option>
+            </select>
+            <input id="goal-target" type="number" min="1" max="31" step="1" aria-label="Цель">
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Покупки</h3>
+          <div class="setting-line">
+            <span id="spent-summary">Потрачено на курсы: 0 ₽</span>
+            <select id="spent-period" aria-label="Период расходов">
+              <option value="all">За всё время</option><option value="month">За месяц</option><option value="week">За неделю</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Заметки и данные</h3>
+          <div class="button-row">
+            <button class="small" id="export-notes">Экспортировать заметки</button>
+          </div>
+          <div class="button-row">
+            <button class="small" id="export-json">Экспорт JSON</button>
+            <button class="small" id="export-md">Экспорт Markdown</button>
+            <button class="small" id="import-progress">Импорт</button>
+          </div>
+          <div id="transfer-result" class="small-status"></div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Резервные копии</h3>
+          <div class="setting-line">
+            <select id="backup-select" aria-label="Резервная копия"><option value="">Нет копий</option></select>
+            <button class="small" id="preview-backup">Просмотреть</button>
+          </div>
+          <div id="backup-diff" class="backup-diff" hidden></div>
+          <button class="small danger-button" id="rollback-state" disabled>Откатить состояние</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>Проверка ссылок</h3>
+          <div id="link-report" class="small-status">Отчёт ещё не создан</div>
+        </div>
+
+        <div class="setting">
+          <button class="link danger-text" id="reset-progress">Сбросить прогресс</button>
+          <div id="confirmation" hidden>
+            <p>Сбросить статусы всех курсов?</p>
+            <button class="small" id="cancel-reset">Отмена</button>
+            <button class="small" id="confirm-reset">Сбросить</button>
+          </div>
+        </div>
+        <div id="diagnostics"></div>
+      </div>
+    </section>
+
+    <section class="popover dialog-panel" id="note-panel" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
+      <div class="settings-header">
+        <h2 id="note-title">Заметка</h2>
+        <button class="round" id="note-close" title="Закрыть заметку" data-icon="x"></button>
+      </div>
+      <div id="note-course" class="dialog-subtitle"></div>
+      <textarea id="note-text" maxlength="4000" placeholder="Что важно запомнить по курсу…" aria-label="Текст заметки"></textarea>
+      <div class="dialog-footer"><span id="note-meta"></span><button class="small" id="note-save">Готово</button></div>
+    </section>
+
+    <section class="popover dialog-panel" id="tags-panel" role="dialog" aria-modal="true" aria-labelledby="tags-title" hidden>
+      <div class="settings-header">
+        <h2 id="tags-title">Теги и оценка</h2>
+        <button class="round" id="tags-close" title="Закрыть теги" data-icon="x"></button>
+      </div>
+      <div id="tags-course" class="dialog-subtitle"></div>
+      <div id="tag-options" class="tag-options" role="group" aria-label="Личные теги"></div>
+      <div class="tag-add-row">
+        <input id="tag-input" type="text" maxlength="24" placeholder="Свой тег…" aria-label="Новый тег" autocomplete="off">
+        <button class="small" id="tag-add">Добавить</button>
+      </div>
+      <div class="rating-row"><span>Оценка</span><div id="rating-stars" role="radiogroup" aria-label="Оценка курса"></div><button class="link" id="rating-clear">Сбросить</button></div>
+      <div class="dialog-footer"><span>Изменения сохраняются сразу</span><button class="small" id="tags-done">Готово</button></div>
+    </section>
+
+    <section class="popover dialog-panel help-panel" id="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="settings-header">
+        <h2 id="help-title">Горячие клавиши</h2>
+        <button class="round" id="help-close" title="Закрыть подсказку" data-icon="x"></button>
+      </div>
+      <dl id="help-list" class="help-list"></dl>
+      <div class="dialog-footer"><span>В поле поиска и заметке клавиши работают как обычный ввод.</span><button class="small" id="help-done">Понятно</button></div>
+    </section>
+
+    <div id="tooltip" role="tooltip" hidden></div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="status-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <div class="drag-strip" aria-hidden="true"></div>
+</body>
+</html>

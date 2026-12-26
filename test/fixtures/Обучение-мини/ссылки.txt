@@ -1,0 +1,6 @@
+https://example.org/python/start
+https://example.org/python/practice
+https://example.org/python/pro
+https://example.org/react/basics
+https://example.org/react/basics
+

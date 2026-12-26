@@ -1,0 +1,42 @@
+{
+  "name": "learning-widget",
+  "productName": "Обучение",
+  "version": "1.0.0",
+  "description": "Личная база курсов и задач с прогрессом обучения",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check:data": "node scripts/check-data.js",
+    "check:logic": "node scripts/check-logic.js",
+    "check:contrast": "node scripts/check-contrast.js",
+    "check:store": "node scripts/check-store.js",
+    "check:automation": "node scripts/check-automation.js",
+    "check:links": "node scripts/check-links.js",
+    "check:ui": "node scripts/check-ui.js",
+    "watch:data": "node scripts/watch-data.js",
+    "backup:state": "node scripts/backup-state.js",
+    "audit:data": "node scripts/audit-data.js",
+    "digest": "node scripts/digest.js",
+    "sync:notes": "node scripts/sync-notes.js",
+    "tasks:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-scheduled-tasks.ps1",
+    "tasks:install:dry": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-scheduled-tasks.ps1 -DryRun",
+    "check": "npm run check:data && npm run check:logic && npm run check:contrast && npm run check:store && npm run check:automation",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.learning.widget",
+    "files": ["src/**/*", "package.json"],
+    "electronDist": "node_modules/electron/dist",
+    "electronLanguages": ["ru", "en-US"],
+    "artifactName": "Learning-Portable.exe",
+    "win": {
+      "icon": "src/renderer/learning.ico",
+      "signExecutable": false
+    }
+  }
+}
